@@ -46,8 +46,8 @@ def create_app(
         version="0.1.0",
         description="API privada de observación de sitios.",
         lifespan=lifespan,
-        docs_url="/docs" if settings.es_local else None,
-        redoc_url="/redoc" if settings.es_local else None,
+        docs_url="/docs",
+        redoc_url="/redoc",
     )
     app.state.settings = settings
     if container is not None:
@@ -84,6 +84,7 @@ def create_app(
             "estado": "activo",
             "env": settings.app_env,
             "docs": "/docs",
+            "redoc": "/redoc",
             "health": "/health",
             "graphql": "/v1/query",
         }

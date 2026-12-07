@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 from tests.helpers import TEST_KEY, graphql
 
@@ -26,6 +26,23 @@ async def test_raiz_devuelve_estado_activo(client: AsyncClient):
     assert cuerpo["estado"] == "activo"
     assert cuerpo["docs"] == "/docs"
     assert cuerpo["servicio"] == "Metrics Collector & Retriever"
+
+
+async def test_docs_disponibles_fuera_de_local(container):
+    from app.bootstrap.settings import Settings
+    from app.main import create_app
+
+    settings = Settings(
+        app_env="production",
+        storage="memory",
+        mongo_uri="",
+        bootstrap_on_start=False,
+    )
+    app = create_app(settings=settings, container=container)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as cliente:
+        assert (await cliente.get("/docs")).status_code == 200
+        assert (await cliente.get("/redoc")).status_code == 200
 
 
 async def test_crear_sitio_y_consultar(client: AsyncClient):
