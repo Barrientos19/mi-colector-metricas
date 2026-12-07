@@ -76,6 +76,18 @@ def create_app(
     async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"error": exc.to_dict()})
 
+    @app.get("/", tags=["ops"])
+    async def root() -> dict:
+        return {
+            "servicio": "Metrics Collector & Retriever",
+            "version": app.version,
+            "estado": "activo",
+            "env": settings.app_env,
+            "docs": "/docs",
+            "health": "/health",
+            "graphql": "/v1/query",
+        }
+
     @app.get("/health", tags=["ops"])
     async def health() -> dict:
         return {

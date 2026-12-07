@@ -19,6 +19,15 @@ def evento(id_evento: str = "evt-1", path: str = "/hola") -> dict:
     }
 
 
+async def test_raiz_devuelve_estado_activo(client: AsyncClient):
+    respuesta = await client.get("/")
+    assert respuesta.status_code == 200, respuesta.text
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "activo"
+    assert cuerpo["docs"] == "/docs"
+    assert cuerpo["servicio"] == "Metrics Collector & Retriever"
+
+
 async def test_crear_sitio_y_consultar(client: AsyncClient):
     mutacion = """
     mutation Crear($input: CrearSitioInput!) {
